@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Keychain Orders</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    h2, h3 {
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      background: #fff;
+      padding: 20px;
+      margin: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #orderList {
+      margin-top: 20px;
+    }
+
+    .order-item {
+      background: #fafafa;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 5px solid #007bff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .sort-section {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    select.sort {
+      flex: 1;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" tabindex="0">
+
+    <h2>Add Keychain Order</h2>
+
+    <input type="text" id="custName" placeholder="Customer Name" autofocus />
+    <input type="number" id="quantity" placeholder="Quantity" />
+    <select id="type">
+      <option value="Spotify Keychain">Spotify Keychain</option>
+      <option value="Photo Keychain">Photo Keychain</option>
+      <option value="Shinchan Keychain">Shinchan Keychain</option>
+    </select>
+    <input type="number" id="amount" placeholder="Amount Paid (₹)" />
+
+    <button onclick="addOrder()">Add Order</button>
+
+    <div class="sort-section">
+      <select id="sortOption" class="sort" onchange="sortOrders()">
+        <option value="">Sort Orders By...</option>
+        <option value="name">Name (A-Z)</option>
+        <option value="quantity">Quantity (Low to High)</option>
+        <option value="type">Type of Keychain (A-Z)</option>
+        <option value="payment_high">Payment (High to Low)</option>
+      </select>
+    </div>
+
+    <h3>All Orders:</h3>
+    <div id="orderList"></div>
+
+    <button onclick="downloadPDF()" style="margin-top:15px; background:#28a745;">Download as PDF</button>
+
+  </div>
+
+<script>
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+displayOrders();
+
+function addOrder() {
+  let order = {
+    customer: document.getElementById("custName").value,
+    quantity: parseInt(document.getElementById("quantity").value),
+    keychain: document.getElementById("type").value,
+    paid: parseFloat(document.getElementById("amount").value)
+  };
+
+  if (!order.customer || !order.quantity || !order.keychain || !order.paid) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  orders.push(order);
+  localStorage.setItem("orders", JSON.stringify(orders));
+  displayOrders();
+
+  // Clear input fields and autofocus on first field
+  document.getElementById("custName").value = "";
+  document.getElementById("quantity").value = "";
+  document.getElementById("type").selectedIndex = 0;
+  document.getElementById("amount").value = "";
+  document.getElementById("custName").focus();
+}
+
+function sortOrders() {
+  let option = document.getElementById("sortOption").value;
+
+  if (option === "name") {
+    orders.sort((a, b) => a.customer.localeCompare(b.customer));
+  }
+  else if (option === "quantity") {
+    orders.sort((a, b) => a.quantity - b.quantity);
+  }
+  else if (option === "type") {
+    orders.sort((a, b) => a.keychain.localeCompare(b.keychain));
+  }
+  else if (option === "payment_high") {
+    orders.sort((a, b) => b.paid - a.paid);
+  }
+
+  displayOrders();
+}
+
+function displayOrders() {
+  let html = "";
+
+  for (let o of orders) {
+    html += `
+      <div class="order-item">
+        <b>Name:</b> ${o.customer}<br>
+        <b>Quantity:</b> ${o.quantity}<br>
+        <b>Type:</b> ${o.keychain}<br>
+        <b>Paid:</b> ₹${o.paid}
+      </div>
+    `;
+  }
+
+  document.getElementById("orderList").innerHTML = html;
+}
+
+function downloadPDF() {
+  const pdfContent = orders.map(o => `Name: ${o.customer}\nQuantity: ${o.quantity}\nType: ${o.keychain}\nPaid: ₹${o.paid}\n---------------------`).join("\n");
+
+  const blob = new Blob([pdfContent], { type: "application/pdf" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "orders.pdf";
+  link.click();
+}
+
+// Arrow key navigation between input fields
+const inputs = [
+  document.getElementById("custName"),
+  document.getElementById("quantity"),
+  document.getElementById("type"),
+  document.getElementById("amount")
+];
+
+inputs.forEach((input, index) => {
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (index < inputs.length - 1) inputs[index + 1].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (index > 0) inputs[index - 1].focus();
+    }
+  });
+});
+
+</script>
+
+</body>
+</html>
