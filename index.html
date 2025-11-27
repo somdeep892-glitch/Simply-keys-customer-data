@@ -1,432 +1,271 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Simply Keys — Orders</title>
+<meta charset="UTF-8">
+<title>Keychain Order Form</title>
 
-<!-- jsPDF -->
+<!-- jsPDF CDN for PDF download -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
-  :root{
-    --bg:#f5f7fb; --card:#ffffff; --accent:#0b75ff;
-    --muted:#6b7280; --danger:#ef4444;
-  }
-  body{
-    font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial;
-    background:var(--bg); margin:0; padding:18px;
-  }
-  .container{max-width:980px;margin:12px auto;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(10,20,40,0.06)}
-  h1{margin:0 0 10px;font-size:22px;text-align:center}
-  .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
-  @media (max-width:900px){.grid{grid-template-columns:1fr}}
-  .card{background:#f8fafc;padding:14px;border-radius:10px}
-  label{display:block;font-weight:600;margin-top:10px;font-size:14px}
-  input, select, textarea{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #d1d5db;font-size:15px;box-sizing:border-box}
-  textarea{min-height:76px;resize:vertical}
-  .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
-  .btn.secondary{background:#10b981}
-  .btn.ghost{background:transparent;border:1px solid #e5e7eb;color:var(--muted)}
-  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .small{font-size:13px;color:var(--muted)}
-  #ordersList{margin-top:12px}
-  .order-item{background:#fff;padding:12px;border-radius:8px;margin-bottom:10px;border-left:5px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,0.04)}
-  .order-meta{font-size:13px;color:var(--muted);margin-top:6px}
-  .controls{display:flex;gap:8px;flex-wrap:wrap}
-  .right{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-  .danger{background:var(--danger);color:#fff}
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
-  .filter-row{display:flex;gap:8px;align-items:center;margin-top:10px}
-  @media (max-width:600px) {
-    .topbar{flex-direction:column;align-items:stretch}
-    .right{justify-content:flex-start}
-    .filter-row{flex-direction:column;align-items:stretch}
-  }
-  .editable-input{width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db}
-  .meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border-radius: 5px;
+        border: 1px solid #aaa;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 5px;
+        background: black;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #333;
+    }
+
+    .spotify-section {
+        display: none;
+        margin-top: 15px;
+        padding: 10px;
+        background: #f0f0f0;
+        border-radius: 5px;
+    }
+
+    #ordersList {
+        margin-top: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+
+    .orderBox {
+        background: #fafafa;
+        padding: 10px;
+        border-left: 4px solid black;
+        margin-bottom: 10px;
+    }
+
+    .pdf-btn {
+        background: darkred;
+    }
 </style>
 </head>
+
 <body>
 
+<h1>Keychain Order Form</h1>
+
 <div class="container">
-  <h1>Simply Keys — Orders</h1>
 
-  <div class="topbar">
-    <div class="small">Add orders — saved locally (your device)</div>
-    <div class="controls right">
-      <button class="btn" onclick="downloadAllPDF()">Download all orders (PDF)</button>
-      <button class="btn ghost" onclick="clearAllOrders()">Clear All</button>
-    </div>
-  </div>
+    <!-- Instagram Link -->
+    <p style="text-align:center;">
+        <a href="https://www.instagram.com/simplykeys_official?igsh=ZnExM2hmdGlsYTRx" target="_blank"
+        style="text-decoration:none; color:black; font-weight:bold;">
+            📷 DM us on Instagram @simplykeys_official
+        </a>
+    </p>
 
-  <div class="grid">
-    <!-- Form -->
-    <div class="card" tabindex="0">
-      <label for="customerName">Customer Name *</label>
-      <input id="customerName" type="text" placeholder="e.g. Rahul Kumar" />
+    <label>Name</label>
+    <input type="text" id="name">
 
-      <label for="quantity">Quantity *</label>
-      <input id="quantity" type="number" min="1" placeholder="1" />
+    <label>Phone Number</label>
+    <input type="text" id="phone">
 
-      <label for="keyType">Key Type *</label>
-      <select id="keyType">
-        <option value="" disabled selected>Select key type</option>
+    <label>Type of Keychain</label>
+    <select id="keyType" onchange="checkSpotify()">
+        <option value="">-- Select --</option>
         <option value="Spotify Keychain">Spotify Keychain</option>
         <option value="Photo Keychain">Photo Keychain</option>
         <option value="Shinchan Keychain">Shinchan Keychain</option>
-      </select>
+    </select>
 
-      <label for="amountPaid">Amount Paid (₹) *</label>
-      <input id="amountPaid" type="number" min="0" step="0.01" placeholder="e.g. 150" />
+    <!-- Spotify Extra Fields -->
+    <div class="spotify-section" id="spotifyFields">
+        <label>Song Name</label>
+        <input type="text" id="songName">
 
-      <label for="customerAddress">Customer Address (optional)</label>
-      <textarea id="customerAddress" placeholder="Address (optional)"></textarea>
+        <label>Artist Name</label>
+        <input type="text" id="artistName">
 
-      <div class="actions">
-        <button class="btn" onclick="saveOrder()">Save Order</button>
-        <button class="btn ghost" onclick="resetForm()">Reset</button>
-      </div>
+        <label>Spotify Link</label>
+        <input type="text" id="spotifyLink">
+
+        <label>Custom Photo (URL)</label>
+        <input type="text" id="customPhoto">
     </div>
 
-    <!-- Orders / summary & filters -->
-    <div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <strong>Total orders:</strong> <span id="ordersCount">0</span>
-            <div class="small" id="totalEarningsDisplay" style="margin-top:6px">Total earnings: ₹0.00</div>
-          </div>
-          <div class="small">Data saved in browser localStorage</div>
-        </div>
+    <label>Quantity</label>
+    <input type="number" id="quantity" min="1" value="1">
 
-        <div class="filter-row" style="margin-top:12px;">
-          <input id="searchQuery" type="text" placeholder="Search by name, phone, address, notes..." oninput="applyFilters()" />
-          <select id="filterType" onchange="applyFilters()">
-            <option value="">All Types</option>
-            <option value="Spotify Keychain">Spotify Keychain</option>
-            <option value="Photo Keychain">Photo Keychain</option>
-            <option value="Shinchan Keychain">Shinchan Keychain</option>
-          </select>
-        </div>
+    <label>Address</label>
+    <textarea id="address"></textarea>
 
-        <div id="ordersList" style="margin-top:12px"></div>
-      </div>
-    </div>
-  </div>
+    <button onclick="submitOrder()">Place Order</button>
+
+</div>
+
+<!-- Orders Display Section -->
+<div id="ordersList">
+    <h2>Saved Orders (Local)</h2>
+    <button class="pdf-btn" onclick="downloadPDF()">Download Orders as PDF</button>
+    <div id="displayOrders"></div>
 </div>
 
 <script>
-/* ---------- Data & storage ---------- */
-const STORAGE_KEY = 'simply_keys_orders_v1';
-let orders = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-let currentFilters = { q: '', type: '' };
-displayOrders();
-
-/* ---------- Save / Add order ---------- */
-function saveOrder(){
-  const name = document.getElementById('customerName').value.trim();
-  const quantity = parseInt(document.getElementById('quantity').value, 10);
-  const keyType = document.getElementById('keyType').value;
-  const amountPaid = parseFloat(document.getElementById('amountPaid').value);
-  const address = document.getElementById('customerAddress').value.trim();
-
-  if (!name || !quantity || !keyType || isNaN(amountPaid)) {
-    alert('Please fill required fields: Name, Quantity, Key Type, Amount Paid.');
-    return;
-  }
-
-  const order = {
-    id: Date.now(),
-    name,
-    quantity,
-    keyType,
-    amountPaid,
-    address,
-    createdAt: new Date().toISOString()
-  };
-
-  orders.push(order);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-  displayOrders();
-
-  resetForm();
-  document.getElementById('customerName').focus();
-}
-
-/* ---------- Reset form ---------- */
-function resetForm(){
-  document.getElementById('customerName').value = '';
-  document.getElementById('quantity').value = '';
-  document.getElementById('keyType').selectedIndex = 0;
-  document.getElementById('amountPaid').value = '';
-  document.getElementById('customerAddress').value = '';
-}
-
-/* ---------- Filters ---------- */
-function applyFilters(){
-  currentFilters.q = document.getElementById('searchQuery').value.trim().toLowerCase();
-  currentFilters.type = document.getElementById('filterType').value;
-  displayOrders();
-}
-
-/* ---------- Display ---------- */
-function displayOrders(){
-  const list = document.getElementById('ordersList');
-  list.innerHTML = '';
-
-  // derive filtered list
-  let filtered = orders.slice().reverse(); // newest first
-  if (currentFilters.type) {
-    filtered = filtered.filter(o => o.keyType === currentFilters.type);
-  }
-  if (currentFilters.q) {
-    const q = currentFilters.q;
-    filtered = filtered.filter(o =>
-      (o.name && o.name.toLowerCase().includes(q)) ||
-      (o.address && o.address.toLowerCase().includes(q)) ||
-      (o.keyType && o.keyType.toLowerCase().includes(q)) ||
-      (String(o.quantity).includes(q)) ||
-      (String(o.amountPaid).includes(q))
-    );
-  }
-
-  if (filtered.length === 0) {
-    list.innerHTML = '<div class="small">No orders match the filter. Add one or clear filters.</div>';
-  } else {
-    filtered.forEach(o => {
-      const div = document.createElement('div');
-      div.className = 'order-item';
-      div.setAttribute('data-id', o.id);
-      div.innerHTML = renderOrderView(o);
-      list.appendChild(div);
-    });
-  }
-
-  document.getElementById('ordersCount').textContent = orders.length;
-  updateTotalEarnings();
-}
-
-/* ---------- Render order view / edit ---------- */
-function renderOrderView(o) {
-  // View mode with Edit & Delete
-  return `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-      <div style="flex:1">
-        <strong>${escapeHtml(o.name)}</strong>
-        <div class="order-meta">${escapeHtml(o.keyType)} • Qty: ${o.quantity} • Paid each: ₹${o.amountPaid.toFixed(2)} • Total: ₹${(o.quantity*o.amountPaid).toFixed(2)}</div>
-        <div class="small" style="margin-top:6px">Address: ${o.address ? escapeHtml(o.address) : 'Not provided'}</div>
-        <div class="small" style="margin-top:6px">Added: ${new Date(o.createdAt).toLocaleString()}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
-        <div>
-          <button class="btn ghost" onclick="startEdit(${o.id})">Edit</button>
-          <button class="btn ghost danger" onclick="deleteOrder(${o.id})">Delete</button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function renderOrderEdit(o) {
-  // Inline edit form (returns HTML)
-  return `
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div style="flex:1;min-width:200px;">
-        <label style="font-weight:600;margin-top:6px">Name</label>
-        <input class="editable-input" id="edit_name_${o.id}" value="${escapeAttr(o.name)}" />
-        <label style="font-weight:600;margin-top:8px">Quantity</label>
-        <input class="editable-input" id="edit_qty_${o.id}" type="number" min="1" value="${o.quantity}" />
-        <label style="font-weight:600;margin-top:8px">Key Type</label>
-        <select class="editable-input" id="edit_type_${o.id}">
-          <option value="Spotify Keychain" ${o.keyType==='Spotify Keychain'?'selected':''}>Spotify Keychain</option>
-          <option value="Photo Keychain" ${o.keyType==='Photo Keychain'?'selected':''}>Photo Keychain</option>
-          <option value="Shinchan Keychain" ${o.keyType==='Shinchan Keychain'?'selected':''}>Shinchan Keychain</option>
-        </select>
-      </div>
-      <div style="width:200px;min-width:200px;">
-        <label style="font-weight:600;margin-top:6px">Amount Paid (₹)</label>
-        <input class="editable-input" id="edit_amt_${o.id}" type="number" min="0" step="0.01" value="${o.amountPaid.toFixed(2)}" />
-        <label style="font-weight:600;margin-top:8px">Address (optional)</label>
-        <textarea class="editable-input" id="edit_addr_${o.id}">${escapeAttr(o.address||'')}</textarea>
-        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
-          <button class="btn ghost" onclick="cancelEdit(${o.id})">Cancel</button>
-          <button class="btn secondary" onclick="saveEdit(${o.id})">Save</button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-/* ---------- Edit flow ---------- */
-function startEdit(id){
-  const el = document.querySelector(`.order-item[data-id='${id}']`);
-  if (!el) return;
-  const order = orders.find(o => o.id === id);
-  if (!order) return;
-  el.innerHTML = renderOrderEdit(order);
-
-  // focus first input
-  const input = document.getElementById(`edit_name_${id}`);
-  if (input) input.focus();
-}
-
-function cancelEdit(id){
-  const order = orders.find(o => o.id === id);
-  if (!order) return;
-  const el = document.querySelector(`.order-item[data-id='${id}']`);
-  if (el) el.innerHTML = renderOrderView(order);
-}
-
-function saveEdit(id){
-  const order = orders.find(o => o.id === id);
-  if (!order) return;
-
-  const name = document.getElementById(`edit_name_${id}`).value.trim();
-  const qty = parseInt(document.getElementById(`edit_qty_${id}`).value, 10);
-  const type = document.getElementById(`edit_type_${id}`).value;
-  const amt = parseFloat(document.getElementById(`edit_amt_${id}`).value);
-  const addr = document.getElementById(`edit_addr_${id}`).value.trim();
-
-  if (!name || !qty || !type || isNaN(amt)) {
-    alert('Please fill required fields: Name, Quantity, Key Type, Amount Paid.');
-    return;
-  }
-
-  // update in array
-  order.name = name;
-  order.quantity = qty;
-  order.keyType = type;
-  order.amountPaid = amt;
-  order.address = addr;
-  order.editedAt = new Date().toISOString();
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-  displayOrders();
-}
-
-/* ---------- Delete / Clear ---------- */
-function deleteOrder(id){
-  if (!confirm('Delete this order?')) return;
-  orders = orders.filter(o => o.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-  displayOrders();
-}
-
-function clearAllOrders(){
-  if (!confirm('Clear all orders from this device?')) return;
-  orders = [];
-  localStorage.removeItem(STORAGE_KEY);
-  displayOrders();
-}
-
-/* ---------- Totals ---------- */
-function updateTotalEarnings(){
-  const total = orders.reduce((sum, o) => sum + (o.quantity * o.amountPaid), 0);
-  document.getElementById('totalEarningsDisplay').textContent = 'Total earnings: ₹' + total.toFixed(2);
-}
-
-/* ---------- Download all as PDF (jsPDF) ---------- */
-function downloadAllPDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    let y = 15;
-
-    // Title
-    doc.setFontSize(16);
-    doc.text("Simply Keys — Orders", 10, y);
-    y += 10;
-
-    // Export date
-    doc.setFontSize(10);
-    doc.text("Exported: " + new Date().toLocaleString(), 10, y);
-    y += 10;
-
-    // Summary
-    doc.setFontSize(12);
-    const totalOrders = orders.length;
-    const totalEarnings = orders.reduce((sum, o) => sum + (o.quantity * o.amountPaid), 0);
-    doc.text(`Total Orders: ${totalOrders} | Total Earnings: ₹${totalEarnings.toFixed(2)}`, 10, y);
-    y += 15;
-
-    // Orders list
-    orders.forEach((order, index) => {
-        // Add new page if running out of space
-        if (y > 270) {
-            doc.addPage();
-            y = 15;
-        }
-
-        // Order header
-        doc.setFontSize(12);
-        doc.setFont(undefined, 'bold');
-        doc.text(`Order ${index + 1}: ${order.name}`, 10, y);
-        y += 7;
-
-        // Order details
-        doc.setFont(undefined, 'normal');
-        doc.setFontSize(10);
-        doc.text(`Key Type: ${order.keyType}`, 10, y);
-        y += 5;
-        
-        doc.text(`Quantity: ${order.quantity}`, 10, y);
-        y += 5;
-        
-        doc.text(`Amount Paid (each): ₹${order.amountPaid.toFixed(2)}`, 10, y);
-        y += 5;
-        
-        doc.text(`Total: ₹${(order.quantity * order.amountPaid).toFixed(2)}`, 10, y);
-        y += 5;
-
-        // Address (if provided)
-        if (order.address && order.address.trim() !== "") {
-            // Handle long addresses by splitting into multiple lines
-            const addressLines = doc.splitTextToSize(`Address: ${order.address}`, 180);
-            doc.text(addressLines, 10, y);
-            y += (addressLines.length * 5);
-        }
-
-        // Date
-        doc.text(`Added: ${new Date(order.createdAt).toLocaleString()}`, 10, y);
-        y += 8;
-
-        // Separator line
-        doc.line(10, y, 200, y);
-        y += 10;
-    });
-
-    // Save the PDF
-    doc.save("SimplyKeys_Orders_" + new Date().toISOString().split('T')[0] + ".pdf");
-}
-
-/* ---------- Arrow Up/Down navigation & Enter handling ---------- */
-const inputIds = ['customerName','quantity','keyType','amountPaid','customerAddress'];
-const inputs = inputIds.map(id => document.getElementById(id));
-inputs.forEach((el, i) => {
-  if (!el) return;
-  el.addEventListener('keydown', function(e){
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      for (let j = i+1; j < inputs.length; j++) if (inputs[j]) { inputs[j].focus(); break; }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      for (let j = i-1; j >= 0; j--) if (inputs[j]) { inputs[j].focus(); break; }
-    } else if (e.key === 'Enter') {
-      // pressing Enter in any non-textarea field will try to save
-      if (el.tagName.toLowerCase() !== 'textarea') {
-        e.preventDefault();
-        saveOrder();
-      }
+    function checkSpotify() {
+        let type = document.getElementById("keyType").value;
+        let section = document.getElementById("spotifyFields");
+        section.style.display = (type === "Spotify Keychain") ? "block" : "none";
     }
-  });
-});
 
-/* ---------- Utilities ---------- */
-function escapeHtml(text) {
-  if (text === undefined || text === null) return '';
-  return String(text).replace(/[&<>"'`]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;', '`':'&#96;'})[s]);
-}
-function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+    function submitOrder() {
+        if (!confirm("Do you want to make any final changes before placing the order?")) {
+            return;
+        }
+
+        let order = {
+            name: document.getElementById("name").value,
+            phone: document.getElementById("phone").value,
+            keyType: document.getElementById("keyType").value,
+            quantity: document.getElementById("quantity").value,
+            address: document.getElementById("address").value,
+            spotifyData: null
+        };
+
+        if (order.keyType === "Spotify Keychain") {
+            order.spotifyData = {
+                song: document.getElementById("songName").value,
+                artist: document.getElementById("artistName").value,
+                link: document.getElementById("spotifyLink").value,
+                photo: document.getElementById("customPhoto").value
+            };
+        }
+
+        let saved = JSON.parse(localStorage.getItem("orders") || "[]");
+        saved.push(order);
+        localStorage.setItem("orders", JSON.stringify(saved));
+
+        alert("Order Saved Successfully!");
+
+        displayOrders();
+    }
+
+    function displayOrders() {
+        let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+        let box = document.getElementById("displayOrders");
+        box.innerHTML = "";
+
+        orders.forEach((o, i) => {
+            let spotifyInfo = "";
+
+            if (o.spotifyData) {
+                spotifyInfo = `
+                    <br><b>Song:</b> ${o.spotifyData.song}
+                    <br><b>Artist:</b> ${o.spotifyData.artist}
+                    <br><b>Spotify Link:</b> ${o.spotifyData.link}
+                    <br><b>Photo URL:</b> ${o.spotifyData.photo}
+                `;
+            }
+
+            box.innerHTML += `
+                <div class="orderBox">
+                    <b>Order #${i + 1}</b><br>
+                    <b>Name:</b> ${o.name}<br>
+                    <b>Phone:</b> ${o.phone}<br>
+                    <b>Type:</b> ${o.keyType}<br>
+                    <b>Quantity:</b> ${o.quantity}<br>
+                    <b>Address:</b> ${o.address}
+                    ${spotifyInfo}
+                </div>
+            `;
+        });
+    }
+
+    // PDF Download Function
+    function downloadPDF() {
+        let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+        if (orders.length === 0) {
+            alert("No orders to download!");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        let y = 10;
+
+        pdf.setFontSize(18);
+        pdf.text("SimplyKeys - Customer Orders", 10, y);
+        y += 10;
+
+        pdf.setFontSize(12);
+
+        orders.forEach((o, i) => {
+            pdf.text(`Order #${i + 1}`, 10, y);
+            y += 6;
+            pdf.text(`Name: ${o.name}`, 10, y); y += 6;
+            pdf.text(`Phone: ${o.phone}`, 10, y); y += 6;
+            pdf.text(`Type: ${o.keyType}`, 10, y); y += 6;
+            pdf.text(`Quantity: ${o.quantity}`, 10, y); y += 6;
+            pdf.text(`Address: ${o.address}`, 10, y); y += 6;
+
+            if (o.spotifyData) {
+                pdf.text(`Song: ${o.spotifyData.song}`, 10, y); y += 6;
+                pdf.text(`Artist: ${o.spotifyData.artist}`, 10, y); y += 6;
+                pdf.text(`Spotify Link: ${o.spotifyData.link}`, 10, y); y += 6;
+                pdf.text(`Photo URL: ${o.spotifyData.photo}`, 10, y); y += 6;
+            }
+
+            y += 5;
+
+            if (y > 270) { 
+                pdf.addPage();
+                y = 10;
+            }
+        });
+
+        pdf.save("SimplyKeys_Orders.pdf");
+    }
+
+    displayOrders();
 </script>
+
 </body>
 </html>
